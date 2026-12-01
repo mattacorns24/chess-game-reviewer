@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+stockfish*/
+stockfish
+*.db
+.env
+settings.json
+.DS_Store
+.pytest_cache/
+.impeccable/config.local.json

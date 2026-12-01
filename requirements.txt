@@ -1,0 +1,9 @@
+python-chess>=1.11
+pytest
+# later milestones
+anthropic
+python-dotenv
+PySide6
+pyqtgraph
+requests
+# later: keyring markdown
