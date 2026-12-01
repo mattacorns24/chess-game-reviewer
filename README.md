@@ -39,6 +39,8 @@ Get Stockfish (next section), then launch:
 python -m chess_reviewer
 ```
 
+**On macOS** you can also double-click **`Chess Game Reviewer.app`** in the project folder to launch it without a Terminal window. It runs the app from the `.venv` next to it, so set that up first, and keep the `.app` inside the project folder. The first time, macOS may say it can't verify the app because it was downloaded: right-click it and choose **Open** once. If a launch seems to do nothing, check `~/Library/Logs/chess-game-reviewer.log`.
+
 ## Setting up Stockfish
 
 Stockfish is the chess engine that does the analysis. It isn't included in this repo, so you need to download it once. The app looks for it in this order and uses the first one that works:
