@@ -132,6 +132,7 @@ class PgnTab(QWidget):
 
 class StartPage(QWidget):
     reviewRequested = Signal(object, object)  # GameSummary, username (str | None)
+    resumeRequested = Signal()
 
     COLS = ["Date", "White", "Black", "Result", "Time", "Opening"]
 
@@ -143,7 +144,7 @@ class StartPage(QWidget):
         self.worker: FetchWorker | None = None
 
         title = QLabel("<h2 style='margin:0'>♞ Chess Game Reviewer</h2>"
-                       "<span style='color:#8b8987'>Pick a game, let Stockfish review it, and ask the coach about any move.</span>")
+                       "<span style='color:#a8a49e'>Pick a game, let Stockfish review it, and ask the coach about any move.</span>")
         self.tabs = QTabWidget()
         self.platform_tabs: dict[str, PlatformTab] = {}
         for pid, label in PLATFORMS:
@@ -178,11 +179,19 @@ class StartPage(QWidget):
         self.table.itemSelectionChanged.connect(
             lambda: self.review_btn.setEnabled(self.table.currentRow() >= 0 and bool(self.games)))
 
+        self.resume_btn = QPushButton("")
+        self.resume_btn.setObjectName("primary")
+        self.resume_btn.setVisible(False)
+        self.resume_btn.clicked.connect(self.resumeRequested)
+        head = QHBoxLayout()
+        head.addWidget(title, 1)
+        head.addWidget(self.resume_btn, 0, Qt.AlignTop)
+
         bottom = QHBoxLayout()
         bottom.addWidget(self.msg, 1)
         bottom.addWidget(self.review_btn)
         lay = QVBoxLayout(self)
-        lay.addWidget(title)
+        lay.addLayout(head)
         lay.addWidget(self.tabs)
         lay.addWidget(self.table, 1)
         lay.addLayout(bottom)
@@ -254,3 +263,9 @@ class StartPage(QWidget):
     def _review(self, row: int) -> None:
         if 0 <= row < len(self.games):
             self.reviewRequested.emit(self.games[row], self.username)
+
+    def set_resume(self, title: str | None) -> None:
+        """Offer to go back to the game that is still loaded on the review page."""
+        self.resume_btn.setText(f"Resume review: {title}" if title else "")
+        self.resume_btn.setToolTip("Go back to this review. Coach explanations and chat are kept.")
+        self.resume_btn.setVisible(bool(title))

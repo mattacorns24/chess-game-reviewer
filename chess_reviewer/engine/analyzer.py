@@ -82,6 +82,14 @@ class GameAnalysis:
     accuracy_white: float | None = None
     accuracy_black: float | None = None
 
+    def label_counts(self, color: chess.Color) -> dict[Label, int]:
+        """How many of each label one side earned, in Label order (Brilliant first, Blunder last)."""
+        counts = {lab: 0 for lab in Label}
+        for p in self.plies:
+            if p.color == color:
+                counts[p.label] += 1
+        return counts
+
     def critical(self) -> list[PlyAnalysis]:
         return [p for p in self.plies if p.label.is_error or p.label in (Label.BRILLIANT, Label.GREAT)]
 
@@ -185,7 +193,7 @@ def analyze_game(
     evals: list[PositionEval | None] = [None] * n_pos
 
     # ---- Pass 1: fast
-    fast_limit = chess.engine.Limit(time=s.fast_time)
+    fast_limit = chess.engine.Limit(time=s.fast_time, depth=s.deep_depth)  # deep_depth caps every pass
     for i, b in enumerate(boards):
         evals[i] = _evaluate(engine, b, fast_limit, s.fast_multipv)
         if progress:
@@ -224,7 +232,7 @@ def analyze_game(
         color = boards[i].turn
         if abs(_mover_win(evals[i].cp_white, color) - _mover_win(evals[i + 1].cp_white, color)) >= s.verify_gap:
             verify_positions.update((i, i + 1))
-    verify_limit = chess.engine.Limit(time=s.verify_time)
+    verify_limit = chess.engine.Limit(time=s.verify_time, depth=s.deep_depth)
     for k, p in enumerate(sorted(verify_positions)):
         single = _evaluate(engine, boards[p], verify_limit, 1)
         evals[p] = _merge_top(evals[p], single)

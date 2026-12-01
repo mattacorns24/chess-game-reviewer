@@ -99,24 +99,6 @@ class ExplainWorker(QThread):
             self.failed.emit(f"Coach error: {e}")
 
 
-class EvalWorker(QThread):
-    """Quick evaluation of a side-line position for the play-out mode."""
-
-    done = Signal(int, object)  # request id, QuickEval
-    failed = Signal(int, str)
-
-    def __init__(self, service, board: chess.Board, req_id: int, seconds: float = 0.8):
-        super().__init__()
-        self.service, self.board, self.req_id, self.seconds = service, board.copy(), req_id, seconds
-
-    def run(self) -> None:
-        try:
-            self.done.emit(self.req_id, self.service.analyse(self.board, self.seconds)[0])
-        except Exception as e:  # noqa: BLE001
-            traceback.print_exc()
-            self.failed.emit(self.req_id, str(e))
-
-
 class ChatWorker(QThread):
     chunk = Signal(str)
     status = Signal(str)

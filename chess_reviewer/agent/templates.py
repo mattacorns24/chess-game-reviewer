@@ -17,10 +17,10 @@ def _join(items: list[str]) -> str:
     return "; ".join(items[:-1]) + "; and " + items[-1]
 
 
-def render(fs: FactSheet) -> str:
-    head = f"{fs.move_label} — {fs.label}."
+def render(fs: FactSheet, heading: bool = True) -> str:
+    """heading=False drops the "12. Nf3 — Mistake." lead for UIs that show it already."""
     line = " ".join(fs.best_line[:6])
-    parts = [head]
+    parts = [f"{fs.move_label} — {fs.label}."] if heading else []
 
     if fs.is_error:
         parts.append(f"{_cap(_join(fs.played_move_problems))}.")

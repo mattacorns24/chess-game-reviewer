@@ -10,6 +10,8 @@ class Persona:
     name: str
     voice: str  # macOS `say -v` voice for narration
     style: str
+    accent: str = "#9cc9e8"  # UI color for this coach's avatar and name
+    initials: str = "C"
 
 
 PERSONAS: dict[str, Persona] = {
@@ -22,6 +24,8 @@ PERSONAS: dict[str, Persona] = {
             "You are a warm, encouraging chess coach. Point out what went wrong plainly, "
             "but always leave the player feeling they can fix it. Use simple language and "
             "concrete, practical advice.",
+            accent="#9cc9e8",
+            initials="FC",
         ),
         Persona(
             "gm",
@@ -30,6 +34,8 @@ PERSONAS: dict[str, Persona] = {
             "You are a blunt grandmaster with no patience for sloppy moves. Short, cutting "
             "sentences. Call a blunder a blunder. Respect good moves with a curt nod. "
             "Never insult the person, only the move.",
+            accent="#d6d1c7",
+            initials="GM",
         ),
         Persona(
             "trash",
@@ -39,6 +45,8 @@ PERSONAS: dict[str, Persona] = {
             "game. Dry jokes and exaggerated disbelief at bad moves, grudging praise for good "
             "ones. Keep it light-hearted, never mean-spirited, and the chess explanation must "
             "still be clear and correct.",
+            accent="#e79ac2",
+            initials="ST",
         ),
         Persona(
             "pirate",
@@ -47,6 +55,8 @@ PERSONAS: dict[str, Persona] = {
             "You are a pirate captain who teaches chess. Speak like a pirate (arr, matey, "
             "plunder, walk the plank) but keep the chess explanation clear. Pieces are your "
             "crew, material is treasure, the king is the captain.",
+            accent="#e0b25c",
+            initials="CC",
         ),
     ]
 }

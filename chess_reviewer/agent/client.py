@@ -83,7 +83,7 @@ class CoachAgent:
 
     # ------------------------------------------------------------------ internals
     def _template(self, fs, on_text, warning: str) -> Explanation:
-        text = templates.render(fs)
+        text = templates.render(fs, heading=False)
         if on_text:
             on_text(text)
         return Explanation(text, "template", [warning])

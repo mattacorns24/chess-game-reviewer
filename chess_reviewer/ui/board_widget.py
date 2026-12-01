@@ -7,7 +7,7 @@ from PySide6.QtCore import QByteArray, QSize, Qt, Signal
 from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from .theme import BEST_ARROW
+from .theme import BEST_ARROW, SIDE_LINE_BOARD
 
 BOARD_COLORS = {
     "square light": "#ebecd0",
@@ -41,15 +41,42 @@ class BoardWidget(QWidget):
         self._lastmove: chess.Move | None = None
         self._best: chess.Move | None = None
         self._selected: chess.Square | None = None
+        self.colors = dict(BOARD_COLORS)
+        self._side_gap = 4
+        self.setFocusPolicy(Qt.NoFocus)
+        self.setAccessibleName("Chessboard")
         self.set_position(chess.Board())
+
+    def set_side_line(self, on: bool) -> None:
+        """Tint the board frame while the user explores moves that weren't played."""
+        margin = SIDE_LINE_BOARD if on else BOARD_COLORS["margin"]
+        if self.colors["margin"] != margin:
+            self.colors["margin"] = margin
+            self._render()
 
     def sizeHint(self) -> QSize:
         return QSize(560, 560)
 
+    def set_side_widget(self, widget: QWidget, width: int, gap: int = 4) -> None:
+        """Pin a widget (the eval bar) to the left edge of the board, spanning the squares."""
+        self._side, self._side_width, self._side_gap = widget, width, gap
+        widget.setParent(self)
+        self._layout_board()
+
     def resizeEvent(self, event) -> None:
-        side = min(self.width(), self.height())
-        self.svg.setGeometry((self.width() - side) // 2, (self.height() - side) // 2, side, side)
+        self._layout_board()
         super().resizeEvent(event)
+
+    def _layout_board(self) -> None:
+        side_w = getattr(self, "_side_width", 0)
+        extra = side_w + self._side_gap if side_w else 0
+        side = max(0, min(self.width() - extra, self.height()))
+        left, y = (self.width() - side - extra) // 2, (self.height() - side) // 2
+        self.svg.setGeometry(left + extra, y, side, side)
+        if side_w:
+            margin = round(side * _SVG_MARGIN / _SVG_FULL)  # coordinate strip around the squares
+            # Left of the board, from the top of the squares down; the readout uses the bottom strip.
+            self._side.setGeometry(left, y + margin, side_w, side - margin)
 
     # ------------------------------------------------------------------ rendering
     def set_position(
@@ -83,7 +110,7 @@ class BoardWidget(QWidget):
             check=check,
             fill=fill,
             size=800,
-            colors=BOARD_COLORS,
+            colors=self.colors,
         )
         self.svg.load(QByteArray(svg.encode("utf-8")))
 

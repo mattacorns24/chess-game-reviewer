@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
-                               QLabel, QListWidget, QPushButton, QVBoxLayout)
+                               QLabel, QListWidget, QPushButton, QSpinBox, QVBoxLayout)
 
 from ..agent.personas import PERSONAS
 from ..config import MODELS, Settings, has_api_key
@@ -43,6 +43,10 @@ class SettingsDialog(QDialog):
         form.addRow("Quick scan time per move", self.fast)
         self.deep = QDoubleSpinBox(minimum=0.5, maximum=30.0, singleStep=0.5, suffix=" s", value=settings.deep_time)
         form.addRow("Deep look per critical move", self.deep)
+        self.depth = QSpinBox(minimum=8, maximum=40, value=int(settings.deep_depth))
+        self.depth.setToolTip("Stockfish stops searching at this depth, in the live eval bar and the game "
+                              "analysis. Each step is one half-move. Higher is stronger but slower.")
+        form.addRow("Stop thinking at depth", self.depth)
 
         key = "found in .env" if has_api_key() else "not set — coach runs offline"
         form.addRow("Anthropic API key", QLabel(key))
@@ -71,6 +75,7 @@ class SettingsDialog(QDialog):
         s.effort = self.effort.currentData()
         s.fast_time = self.fast.value()
         s.deep_time = self.deep.value()
+        s.deep_depth = self.depth.value()
         keep = {self.accounts.item(i).text() for i in range(self.accounts.count())}
         s.accounts = [a for a in s.accounts if f"{a['platform']}: {a['username']}" in keep]
         s.save()
