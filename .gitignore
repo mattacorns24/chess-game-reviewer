@@ -8,3 +8,8 @@ settings.json
 .DS_Store
 .pytest_cache/
 .impeccable/config.local.json
+# graphify: local-only state (absolute paths, per-machine cache)
+graphify-out/cache/
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/cost.json

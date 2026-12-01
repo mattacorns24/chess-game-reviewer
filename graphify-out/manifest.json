@@ -1,0 +1,308 @@
+{
+  ".impeccable/config.json": {
+    "mtime": 1796140745.4880545,
+    "seen": 1796144630.8934278,
+    "ast_hash": "5738d54a5499ba09bac343dbcf6d5dc0",
+    "semantic_hash": "5738d54a5499ba09bac343dbcf6d5dc0"
+  },
+  "chess_reviewer/__init__.py": {
+    "mtime": 1796099761.5065262,
+    "seen": 1796144630.893433,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "chess_reviewer/__main__.py": {
+    "mtime": 1796104817.6595736,
+    "seen": 1796144630.893436,
+    "ast_hash": "995359602ef1bda90d731a22a6bb2883",
+    "semantic_hash": "995359602ef1bda90d731a22a6bb2883"
+  },
+  "chess_reviewer/agent/__init__.py": {
+    "mtime": 1796102508.7494774,
+    "seen": 1796144630.8934379,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "chess_reviewer/agent/chat.py": {
+    "mtime": 1796137456.8344433,
+    "seen": 1796144630.893439,
+    "ast_hash": "6958b2d1b055f5a54b6adebe6b1bde96",
+    "semantic_hash": "6958b2d1b055f5a54b6adebe6b1bde96"
+  },
+  "chess_reviewer/agent/client.py": {
+    "mtime": 1796140802.5343904,
+    "seen": 1796144630.89344,
+    "ast_hash": "7f22ceaee4a717b94565d60a6c97d93d",
+    "semantic_hash": "7f22ceaee4a717b94565d60a6c97d93d"
+  },
+  "chess_reviewer/agent/personas.py": {
+    "mtime": 1796140802.5334165,
+    "seen": 1796144630.893441,
+    "ast_hash": "a93eb7c9975f3e085d046f03954c94a3",
+    "semantic_hash": "a93eb7c9975f3e085d046f03954c94a3"
+  },
+  "chess_reviewer/agent/prompts.py": {
+    "mtime": 1796103676.330621,
+    "seen": 1796144630.8934422,
+    "ast_hash": "5fa7b169fbbb62da1421e00edd6c3c53",
+    "semantic_hash": "5fa7b169fbbb62da1421e00edd6c3c53"
+  },
+  "chess_reviewer/agent/templates.py": {
+    "mtime": 1796140802.5339096,
+    "seen": 1796144630.893443,
+    "ast_hash": "0dc12066a79c1de435f3bdb48637fab1",
+    "semantic_hash": "0dc12066a79c1de435f3bdb48637fab1"
+  },
+  "chess_reviewer/cli.py": {
+    "mtime": 1796102954.0807035,
+    "seen": 1796144630.893444,
+    "ast_hash": "212cf1733051997679ec51d3fff3491a",
+    "semantic_hash": "212cf1733051997679ec51d3fff3491a"
+  },
+  "chess_reviewer/config.py": {
+    "mtime": 1796104670.3006225,
+    "seen": 1796144630.893445,
+    "ast_hash": "c81b0fc87922f997aace450de6656fce",
+    "semantic_hash": "c81b0fc87922f997aace450de6656fce"
+  },
+  "chess_reviewer/engine/__init__.py": {
+    "mtime": 1796099761.506611,
+    "seen": 1796144630.893446,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "chess_reviewer/engine/analyzer.py": {
+    "mtime": 1796143125.6894283,
+    "seen": 1796144630.893447,
+    "ast_hash": "22a67a10c494d8a39a2baf4d386bf97c",
+    "semantic_hash": "22a67a10c494d8a39a2baf4d386bf97c"
+  },
+  "chess_reviewer/engine/classify.py": {
+    "mtime": 1796099810.0712502,
+    "seen": 1796144630.8934479,
+    "ast_hash": "f304cdfe37df36ab213fe8db12d4939b",
+    "semantic_hash": "f304cdfe37df36ab213fe8db12d4939b"
+  },
+  "chess_reviewer/engine/facts.py": {
+    "mtime": 1796103676.32976,
+    "seen": 1796144630.893449,
+    "ast_hash": "c69a64d36d440316d81f1c71dfcf3721",
+    "semantic_hash": "c69a64d36d440316d81f1c71dfcf3721"
+  },
+  "chess_reviewer/engine/motifs.py": {
+    "mtime": 1796102691.8704512,
+    "seen": 1796144630.89345,
+    "ast_hash": "6219d87c1fc5f600cd2edd7bc60c6805",
+    "semantic_hash": "6219d87c1fc5f600cd2edd7bc60c6805"
+  },
+  "chess_reviewer/engine/service.py": {
+    "mtime": 1796137421.7693474,
+    "seen": 1796144630.893451,
+    "ast_hash": "5939834cb495d2019feb7c23a5bf365b",
+    "semantic_hash": "5939834cb495d2019feb7c23a5bf365b"
+  },
+  "chess_reviewer/engine/stockfish.py": {
+    "mtime": 1796140103.3184857,
+    "seen": 1796144630.893452,
+    "ast_hash": "f8bb852b4d27183c8ce2957045b5f7ac",
+    "semantic_hash": "f8bb852b4d27183c8ce2957045b5f7ac"
+  },
+  "chess_reviewer/sources/__init__.py": {
+    "mtime": 1796104581.3294196,
+    "seen": 1796144630.8934531,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "chess_reviewer/sources/chesscom.py": {
+    "mtime": 1796104581.3335986,
+    "seen": 1796144630.893454,
+    "ast_hash": "ad40575ceaea64e785b586baa99dea84",
+    "semantic_hash": "ad40575ceaea64e785b586baa99dea84"
+  },
+  "chess_reviewer/sources/lichess.py": {
+    "mtime": 1796104602.6595702,
+    "seen": 1796144630.893455,
+    "ast_hash": "a7e1d32306d6c188c68983cf7affa759",
+    "semantic_hash": "a7e1d32306d6c188c68983cf7affa759"
+  },
+  "chess_reviewer/sources/models.py": {
+    "mtime": 1796104581.3319595,
+    "seen": 1796144630.893456,
+    "ast_hash": "669148922c98334082e0dfa99def5c72",
+    "semantic_hash": "669148922c98334082e0dfa99def5c72"
+  },
+  "chess_reviewer/sources/pgn_input.py": {
+    "mtime": 1796104581.3374188,
+    "seen": 1796144630.893457,
+    "ast_hash": "a08c25353d5327d4bc0b61de3eb84ade",
+    "semantic_hash": "a08c25353d5327d4bc0b61de3eb84ade"
+  },
+  "chess_reviewer/ui/__init__.py": {
+    "mtime": 1796104670.3109987,
+    "seen": 1796144630.893458,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "chess_reviewer/ui/app.py": {
+    "mtime": 1796143334.7520747,
+    "seen": 1796144630.8934588,
+    "ast_hash": "8921a5e411dc149ff0990b1e1332375b",
+    "semantic_hash": "8921a5e411dc149ff0990b1e1332375b"
+  },
+  "chess_reviewer/ui/board_widget.py": {
+    "mtime": 1796144229.5662823,
+    "seen": 1796144630.89346,
+    "ast_hash": "169481faf1d2c5967e17263f174337dd",
+    "semantic_hash": "169481faf1d2c5967e17263f174337dd"
+  },
+  "chess_reviewer/ui/coach_panel.py": {
+    "mtime": 1796143474.2017605,
+    "seen": 1796144630.893461,
+    "ast_hash": "f7761bf87cd44f7b0b94a809a6dd73b2",
+    "semantic_hash": "f7761bf87cd44f7b0b94a809a6dd73b2"
+  },
+  "chess_reviewer/ui/eval_bar.py": {
+    "mtime": 1796143462.8355422,
+    "seen": 1796144630.893462,
+    "ast_hash": "d7eb42a6126a4cc0cc5de2a4ad1237be",
+    "semantic_hash": "d7eb42a6126a4cc0cc5de2a4ad1237be"
+  },
+  "chess_reviewer/ui/eval_graph.py": {
+    "mtime": 1796143274.7306032,
+    "seen": 1796144630.8934631,
+    "ast_hash": "70cf3ff1b8b921aec1133bfba5762c64",
+    "semantic_hash": "70cf3ff1b8b921aec1133bfba5762c64"
+  },
+  "chess_reviewer/ui/icons.py": {
+    "mtime": 1796141202.4289694,
+    "seen": 1796144630.893464,
+    "ast_hash": "fc246db26e9d855e2eac4e2a56e7265f",
+    "semantic_hash": "fc246db26e9d855e2eac4e2a56e7265f"
+  },
+  "chess_reviewer/ui/live.py": {
+    "mtime": 1796143147.8018503,
+    "seen": 1796144630.893465,
+    "ast_hash": "9220eca2a123517af3bb8c797f2a33de",
+    "semantic_hash": "9220eca2a123517af3bb8c797f2a33de"
+  },
+  "chess_reviewer/ui/move_list.py": {
+    "mtime": 1796141385.4125075,
+    "seen": 1796144630.893466,
+    "ast_hash": "45c032292648b34f8acc0fc6b408243d",
+    "semantic_hash": "45c032292648b34f8acc0fc6b408243d"
+  },
+  "chess_reviewer/ui/report_page.py": {
+    "mtime": 1796143312.6152935,
+    "seen": 1796144630.893467,
+    "ast_hash": "9848a4d605b4b7106916e7b817b8168f",
+    "semantic_hash": "9848a4d605b4b7106916e7b817b8168f"
+  },
+  "chess_reviewer/ui/review_page.py": {
+    "mtime": 1796143531.562538,
+    "seen": 1796144630.893468,
+    "ast_hash": "f0be9bbd9f293b4ebbd1b19304d670bb",
+    "semantic_hash": "f0be9bbd9f293b4ebbd1b19304d670bb"
+  },
+  "chess_reviewer/ui/settings_dialog.py": {
+    "mtime": 1796143334.75274,
+    "seen": 1796144630.8934689,
+    "ast_hash": "57edc0551ca79dfdba4a6330219678f3",
+    "semantic_hash": "57edc0551ca79dfdba4a6330219678f3"
+  },
+  "chess_reviewer/ui/start_page.py": {
+    "mtime": 1796141120.62805,
+    "seen": 1796144630.89347,
+    "ast_hash": "6217ef71ede01ae8a50541dd2a941f32",
+    "semantic_hash": "6217ef71ede01ae8a50541dd2a941f32"
+  },
+  "chess_reviewer/ui/theme.py": {
+    "mtime": 1796143274.7289717,
+    "seen": 1796144630.893471,
+    "ast_hash": "938f878468935338c93e64c758f3e4d9",
+    "semantic_hash": "938f878468935338c93e64c758f3e4d9"
+  },
+  "chess_reviewer/ui/widgets.py": {
+    "mtime": 1796143213.1205142,
+    "seen": 1796144630.893472,
+    "ast_hash": "114eee8174b5abd2cfe9d1095c043cef",
+    "semantic_hash": "114eee8174b5abd2cfe9d1095c043cef"
+  },
+  "chess_reviewer/ui/workers.py": {
+    "mtime": 1796143283.9136357,
+    "seen": 1796144630.893473,
+    "ast_hash": "c9bbc1e54a9f29e51dbf090c7158bad6",
+    "semantic_hash": "c9bbc1e54a9f29e51dbf090c7158bad6"
+  },
+  "tests/conftest.py": {
+    "mtime": 1796137631.3172903,
+    "seen": 1796144630.893474,
+    "ast_hash": "47d318278c16365720a5ec661be92a89",
+    "semantic_hash": "47d318278c16365720a5ec661be92a89"
+  },
+  "tests/fixtures/chesscom_month.json": {
+    "mtime": 1796104346.1727178,
+    "seen": 1796144630.893474,
+    "ast_hash": "34c483201407facc51c1b93c01abd4be",
+    "semantic_hash": "34c483201407facc51c1b93c01abd4be"
+  },
+  "tests/test_agent.py": {
+    "mtime": 1796102977.2896445,
+    "seen": 1796144630.893475,
+    "ast_hash": "c2e22f694c6bd85aa1694e3faf6e6d8a",
+    "semantic_hash": "c2e22f694c6bd85aa1694e3faf6e6d8a"
+  },
+  "tests/test_classify.py": {
+    "mtime": 1796099858.9730787,
+    "seen": 1796144630.893476,
+    "ast_hash": "23c85326fccf05fbf04679f52e000b63",
+    "semantic_hash": "23c85326fccf05fbf04679f52e000b63"
+  },
+  "tests/test_facts.py": {
+    "mtime": 1796103575.7140586,
+    "seen": 1796144630.893478,
+    "ast_hash": "edf6bc866a38ff000dffb4865501140c",
+    "semantic_hash": "edf6bc866a38ff000dffb4865501140c"
+  },
+  "tests/test_motifs.py": {
+    "mtime": 1796102552.3238904,
+    "seen": 1796144630.8934789,
+    "ast_hash": "0f1f82fedf20dfff069080ec44e5b08b",
+    "semantic_hash": "0f1f82fedf20dfff069080ec44e5b08b"
+  },
+  "tests/test_playout_chat.py": {
+    "mtime": 1796137651.9416444,
+    "seen": 1796144630.8934798,
+    "ast_hash": "08504c39565b97707260ed8a6cc996e0",
+    "semantic_hash": "08504c39565b97707260ed8a6cc996e0"
+  },
+  "tests/test_report.py": {
+    "mtime": 1796143355.4133012,
+    "seen": 1796144630.893481,
+    "ast_hash": "f0c8f58a02ad7e021aeeac1aeebc1677",
+    "semantic_hash": "f0c8f58a02ad7e021aeeac1aeebc1677"
+  },
+  "tests/test_sources.py": {
+    "mtime": 1796104602.709838,
+    "seen": 1796144630.893482,
+    "ast_hash": "afc2c73292f42575898233359fbb4940",
+    "semantic_hash": "afc2c73292f42575898233359fbb4940"
+  },
+  "PRODUCT.md": {
+    "mtime": 1796139807.8712428,
+    "seen": 1796144630.893483,
+    "ast_hash": "d6a14056569b96ec8b66f83a0a118b6f",
+    "semantic_hash": "d6a14056569b96ec8b66f83a0a118b6f"
+  },
+  "README.md": {
+    "mtime": 1796144331.846076,
+    "seen": 1796144630.893484,
+    "ast_hash": "10f69bc2b22742d361c7edaabcbcc1e1",
+    "semantic_hash": "10f69bc2b22742d361c7edaabcbcc1e1"
+  },
+  "requirements.txt": {
+    "mtime": 1796104817.6648977,
+    "seen": 1796144630.893485,
+    "ast_hash": "948d1791831372d046020617b5cd3cca",
+    "semantic_hash": "948d1791831372d046020617b5cd3cca"
+  }
+}
