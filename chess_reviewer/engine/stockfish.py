@@ -5,6 +5,7 @@ import os
 import shutil
 import stat
 import subprocess
+import sys
 from pathlib import Path
 
 import chess.engine
@@ -74,6 +75,8 @@ def _make_runnable(path: Path) -> None:
             path.chmod(mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     except OSError:
         pass
+    if sys.platform != "darwin":
+        return
     subprocess.run(
         ["xattr", "-d", "com.apple.quarantine", str(path)],
         stdout=subprocess.DEVNULL,
