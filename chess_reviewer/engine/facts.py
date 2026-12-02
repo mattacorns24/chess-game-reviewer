@@ -42,6 +42,9 @@ class FactSheet:
     opening: str | None = None
     clock_seconds: float | None = None
     fen_before: str = ""
+    # UI only (never sent to the LLM): the opponent's punishing line and the squares under attack.
+    threat_line: list[str] = field(default_factory=list)  # UCI, opponent first
+    threat_squares: list[int] = field(default_factory=list)
 
     @property
     def is_error(self) -> bool:
@@ -159,6 +162,8 @@ def build_fact_sheet(
     if ply.label.is_error:
         refl = mo.line_facts(after, ply.played_pv) if ply.played_pv else None
         reply_san = ply.played_pv_san[0] if ply.played_pv_san else None
+        fs.threat_line = [m.uci() for m in ply.played_pv[:4]]
+        threat_squares: list[int] = []
 
         # allowed / missed mate
         mate_after = _mover_mate(ply.mate_after, me)
@@ -180,6 +185,7 @@ def build_fact_sheet(
             if not confirmed:
                 continue
             what = mo.describe(after, sq)
+            threat_squares.append(sq)
             if sq in before_hanging and sq != ply.move.to_square:
                 fs.played_move_problems.append(f"it ignores the threat to the {what}")
             else:
@@ -189,8 +195,12 @@ def build_fact_sheet(
         if refl:
             for m in _strong(refl.motifs):
                 fs.played_move_problems.append(f"{opp_name} can answer {reply_san}: {m.text}")
+                # Motif squares lead with where the attacker lands; the arrow shows that already.
+                threat_squares.extend(q for q in m.squares if q != ply.played_pv[0].to_square)
             if loss >= 1 and not refl.ends_in_mate:
                 fs.played_move_problems.append(f"after the best reply {me_name} loses {mo.material_words(loss)}")
+
+        fs.threat_squares = list(dict.fromkeys(threat_squares))  # hanging pieces + tactic targets
 
         if not fs.played_move_problems:
             fs.played_move_problems.append(

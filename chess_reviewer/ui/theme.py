@@ -17,6 +17,9 @@ MARKED = {Label.BRILLIANT, Label.GREAT, Label.INACCURACY, Label.MISTAKE, Label.M
 ERRORS = {Label.INACCURACY, Label.MISTAKE, Label.MISSED_WIN, Label.BLUNDER}
 CRITICAL = ERRORS | {Label.BRILLIANT, Label.GREAT}  # what N/P jump between
 BEST_ARROW = "#3f9c35"  # QtSvg ignores #RRGGBBAA alpha
+THREAT_ARROW = "#d0453f"  # the opponent's punishing moves
+THREAT_REPLY = "#8a8580"  # your forced replies inside that line
+THREAT_FILL = "#e8a19a"  # pieces the tactic wins or attacks
 
 # Surfaces (warm charcoal, matching the board margin)
 WINDOW = "#312e2b"

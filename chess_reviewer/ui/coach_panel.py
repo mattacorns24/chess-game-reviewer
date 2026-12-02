@@ -7,6 +7,7 @@ appending to one long log.
 from __future__ import annotations
 
 import html
+import re
 from dataclasses import dataclass, field
 from typing import Hashable
 
@@ -48,6 +49,7 @@ class CoachPanel(QWidget):
     explainRequested = Signal()
     retryRequested = Signal()
     historySelected = Signal(int)  # position index
+    showTacticRequested = Signal()
 
     def __init__(self, persona_id: str, parent=None):
         super().__init__(parent)
@@ -125,8 +127,14 @@ class CoachPanel(QWidget):
         self.explain_btn.setToolTip("Ask the coach to explain this move (X)")
         self.explain_btn.clicked.connect(self.explainRequested)
         self.explain_btn.setVisible(False)
+        self.tactic_btn = QPushButton("Show tactic")
+        self.tactic_btn.setToolTip("Play the opponent's punishing line on the board (T). Esc returns to the game.")
+        self.tactic_btn.setCursor(Qt.PointingHandCursor)
+        self.tactic_btn.clicked.connect(self.showTacticRequested)
+        self.tactic_btn.setVisible(False)
         action = QHBoxLayout()
         action.addWidget(self.explain_btn)
+        action.addWidget(self.tactic_btn)
         action.addStretch(1)
 
         cl = QVBoxLayout(self.card)
@@ -219,6 +227,13 @@ class CoachPanel(QWidget):
         self._update_explain_btn()
 
     # ------------------------------------------------------------------ threads
+    def has_any_explanation(self, key: Key) -> bool:
+        """A finished explanation by any persona: the tactic arrows unlock once the move is explained."""
+        return any(e.kind == "explain" and e.done and not e.failed for e in self.threads.get(key, []))
+
+    def set_tactic_available(self, available: bool) -> None:
+        self.tactic_btn.setVisible(available)
+
     def has_explanation(self, key: Key, persona: str) -> bool:
         return any(e.kind == "explain" and e.persona == persona and e.done and not e.failed
                    for e in self.threads.get(key, []))
@@ -234,6 +249,12 @@ class CoachPanel(QWidget):
     def append(self, key: Key, text: str) -> None:
         if self.threads.get(key):
             self.threads[key][-1].text += text
+            self._changed(key)
+
+    def set_text(self, key: Key, text: str) -> None:
+        """Replace the streamed text of the latest entry with the final, cleaned answer."""
+        if self.threads.get(key) and text and self.threads[key][-1].text != text:
+            self.threads[key][-1].text = text
             self._changed(key)
 
     def note(self, key: Key, text: str) -> None:
@@ -283,8 +304,13 @@ class CoachPanel(QWidget):
             if e.notes:
                 parts.append(f"<p style='color:{MUTED}; font-style:italic; margin-top:2px'>"
                              f"{html.escape(' · '.join(e.notes))}</p>")
-            if e.text:
-                body = html.escape(e.text).replace("\n\n", "</p><p style='margin-top:8px; line-height:145%'>")
+            text = e.text
+            if e.kind == "explain" and not e.done:
+                # An explanation is one paragraph; a new paragraph mid-stream means the model
+                # is redrafting, so show only the latest (the final text is cleaned on finish).
+                text = re.split(r"\n\s*\n", text.strip())[-1] if text.strip() else ""
+            if text:
+                body = html.escape(text).replace("\n\n", "</p><p style='margin-top:8px; line-height:145%'>")
                 parts.append(f"<p style='margin-top:4px; line-height:145%; color:{TEXT}'>{body}</p>")
             elif not e.done:
                 parts.append(f"<p style='margin-top:4px; color:{MUTED}'>Thinking…</p>")

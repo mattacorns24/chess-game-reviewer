@@ -11,7 +11,7 @@ when asked (button or X), and keeps one thread per position so the card matches 
 from __future__ import annotations
 
 import chess
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QSplitter, QToolButton,
                                QVBoxLayout, QWidget)
@@ -21,7 +21,7 @@ from ..agent.client import CoachAgent
 from ..config import MODELS, Settings, has_api_key
 from ..engine.analyzer import GameAnalysis, PlyAnalysis
 from ..engine.classify import Label
-from ..engine.facts import build_fact_sheet, fmt_eval, numbered_line
+from ..engine.facts import FactSheet, build_fact_sheet, fmt_eval, numbered_line
 from ..engine.service import EngineService, QuickEval
 from ..sources.models import GameSummary
 from .board_widget import BoardWidget
@@ -31,7 +31,7 @@ from .eval_graph import EvalGraph
 from .icons import icon
 from .live import LiveAnalyzer
 from .move_list import MoveList
-from .theme import BEST_ARROW, CRITICAL, LINE, MUTED, SIDE_LINE, TEXT, label_text, swatch
+from .theme import BEST_ARROW, CRITICAL, LINE, THREAT_ARROW, MUTED, SIDE_LINE, TEXT, label_text, swatch
 from .widgets import PlayerBlock, muted, result_html, set_players
 from .workers import ChatWorker, ExplainWorker
 
@@ -62,6 +62,10 @@ class ReviewPage(QWidget):
         self.worker = None  # ExplainWorker | ChatWorker (one coach request at a time)
         self.pending: int | None = None  # ply queued while a worker runs
         self._retry: tuple | None = None
+        self._facts: dict[int, FactSheet] = {}  # ply index -> fact sheet (holds the threat line)
+        self._tactic_queue: list[chess.Move] = []
+        self._tactic_mode = False  # the side line on the board is the opponent's punishing line
+        self._tactic_timer = QTimer(self, singleShot=True, interval=800, timeout=self._tactic_step)
         self._cost_at_load = 0.0
         self.setFocusPolicy(Qt.StrongFocus)  # holds focus so the review shortcuts work without a focus ring
 
@@ -216,11 +220,12 @@ class ReviewPage(QWidget):
         self.coach.historySelected.connect(self.go)
         self.coach.personaChanged.connect(self._persona_changed)
         self.coach.questionAsked.connect(self.ask_question)
+        self.coach.showTacticRequested.connect(self.show_tactic)
         for seq, fn in [(Qt.Key_Left, self.step_back), (Qt.Key_Right, self.step_forward),
                         (Qt.Key_Home, lambda: self.go(0)), (Qt.Key_End, lambda: self.go(self._n)),
                         (Qt.Key_F, self.flip), (Qt.Key_E, self.engine_move),
                         (Qt.Key_N, lambda: self.jump_key(1)), (Qt.Key_P, lambda: self.jump_key(-1)),
-                        (Qt.Key_X, self.ask_current),
+                        (Qt.Key_X, self.ask_current), (Qt.Key_T, self.show_tactic),
                         (Qt.Key_Escape, self.leave_variation)]:
             sc = QShortcut(QKeySequence(seq), self, activated=fn)
             sc.setContext(Qt.WidgetWithChildrenShortcut)
@@ -258,6 +263,8 @@ class ReviewPage(QWidget):
         self.ga, self.summary, self.user_color = ga, summary, user_color
         self.pending = None
         self._retry = None
+        self._facts.clear()
+        self._stop_tactic()
         self.variation = []
         self.var_eval = None
         self.chat.reset()
@@ -343,6 +350,7 @@ class ReviewPage(QWidget):
         self._refresh()
 
     def step_back(self) -> None:
+        self._stop_tactic(keep_mode=True)
         if self.exploring:
             self.variation.pop()
             self._after_variation_change()
@@ -357,6 +365,7 @@ class ReviewPage(QWidget):
         """Show the position after `pos` game moves. Never asks the coach on its own."""
         if not self.ga:
             return
+        self._stop_tactic()
         self.variation = []
         self.var_eval = None
         self.pending = None  # a queued explain is for the move we're leaving
@@ -382,13 +391,21 @@ class ReviewPage(QWidget):
             self.board.set_position(b, self.variation[-1], best)
             self.status.setText(self._variation_html())
             self.moves.select_ply(self.pos - 1 if self.pos > 0 else None)
-            self.coach.show_position(
-                self.key, "Side line", None,
-                hint="You're trying moves that weren't played. Ask the coach about this position below, "
-                     "or press Esc to go back to the game.")
+            self.coach.set_tactic_available(False)
+            if self._tactic_mode:
+                played = self.ga.plies[self.pos - 1].move_label if self.pos else ""
+                self.coach.show_position(
+                    self.key, "Tactic", None,
+                    hint=f"This is how your opponent punishes {played}. ← steps back, Esc returns to the game.")
+            else:
+                self.coach.show_position(
+                    self.key, "Side line", None,
+                    hint="You're trying moves that weren't played. Ask the coach about this position below, "
+                         "or press Esc to go back to the game.")
             return
         ply = self.ga.plies[self.pos - 1] if self.pos > 0 else None
         if ply is None:
+            self.coach.set_tactic_available(False)
             self.board.set_position(self.game_board())
             self.status.setText(muted("Starting position. Click a piece to try a move."))
             who = "your" if self.user_color is not None else "the"
@@ -397,7 +414,9 @@ class ReviewPage(QWidget):
                 hint=f"Step through the game with ← and →, press N to jump to {who} next critical move, "
                      "and press X to have the coach explain a move.")
         else:
-            self.board.set_position(chess.Board(ply.fen_after), ply.move, ply.best_move)
+            threat, squares = self._threat_for(ply)
+            self.board.set_position(chess.Board(ply.fen_after), ply.move, ply.best_move, threat, squares)
+            self.coach.set_tactic_available(bool(threat))
             self.status.setText(self._status_html(ply))
             self.coach.show_position(self.key, ply.move_label, ply.label, explainable=True,
                                      hint="Press Explain (X) for the coach's take on this move.")
@@ -408,12 +427,16 @@ class ReviewPage(QWidget):
              f"{p.label.value}</span>")
         if p.best_san and p.best_san != p.san:
             s += f"{muted(' · best was')} <b>{p.best_san}</b> {swatch(BEST_ARROW)}"
+        if self._threat_for(p)[0]:
+            s += f"{muted(' · threat')} {swatch(THREAT_ARROW)}"
         s += muted(f" · eval {fmt_eval(p.cp_after, p.mate_after)}")
         return s
 
     def _variation_html(self) -> str:
         line = numbered_line(self.game_board(), self.variation, max_len=40)
-        s = f"<span style='color:{SIDE_LINE}; font-weight:600'>Side line</span>&nbsp; {line}"
+        tag = (f"<span style='color:{THREAT_ARROW}; font-weight:600'>Tactic</span>" if self._tactic_mode
+               else f"<span style='color:{SIDE_LINE}; font-weight:600'>Side line</span>")
+        s = f"{tag}&nbsp; {line}"
         b = self.current_board()
         if b.is_checkmate():
             return s + " · <b>checkmate</b>"
@@ -433,6 +456,7 @@ class ReviewPage(QWidget):
         if not self.exploring and self.pos < self._n and self.ga.plies[self.pos].move == move:
             self.go(self.pos + 1)  # the user replayed the game move
             return
+        self._stop_tactic()
         self.variation.append(move)
         self._after_variation_change()
 
@@ -489,6 +513,46 @@ class ReviewPage(QWidget):
                 continue
         return None
 
+    # ------------------------------------------------------------------ tactics
+    def _threat_for(self, ply: PlyAnalysis) -> tuple[list[chess.Move], list[int]]:
+        """The opponent's punishing line, but only once the coach has explained this move."""
+        if not ply.label.is_error or not self.coach.has_any_explanation(("pos", ply.ply + 1)):
+            return [], []
+        fs = self._facts.get(ply.ply)
+        if fs is None:
+            prev = self.ga.plies[ply.ply - 1] if ply.ply > 0 else None
+            fs = self._facts[ply.ply] = build_fact_sheet(ply, prev=prev)
+        return [chess.Move.from_uci(u) for u in fs.threat_line], fs.threat_squares
+
+    def show_tactic(self) -> None:
+        """Play the opponent's punishing line on the board, one move every 0.8s, as a side line."""
+        if not self.ga or self.pos == 0 or self.exploring:
+            return
+        threat, _ = self._threat_for(self.ga.plies[self.pos - 1])
+        if not threat:
+            return
+        self._tactic_mode = True
+        self._tactic_queue = list(threat)
+        self._tactic_step()
+
+    def _tactic_step(self) -> None:
+        if not self._tactic_queue:
+            return
+        move = self._tactic_queue.pop(0)
+        if move not in self.current_board().legal_moves:
+            self._tactic_queue = []
+            return
+        self.variation.append(move)
+        self._after_variation_change()
+        if self._tactic_queue:
+            self._tactic_timer.start()
+
+    def _stop_tactic(self, keep_mode: bool = False) -> None:
+        self._tactic_timer.stop()
+        self._tactic_queue = []
+        if not keep_mode:
+            self._tactic_mode = False
+
     # ------------------------------------------------------------------ coach: explanations
     def _busy(self) -> bool:
         return self.worker is not None and self.worker.isRunning()
@@ -506,6 +570,7 @@ class ReviewPage(QWidget):
             return
         prev = self.ga.plies[ply.ply - 1] if ply.ply > 0 else None
         fs = build_fact_sheet(ply, prev=prev, opening=self.summary.opening if self.summary else None)
+        self._facts[ply.ply] = fs
         self.coach.begin_explain(key)
         self.coach.set_busy(True)
         w = ExplainWorker(self.agent, fs, self.user_color)
@@ -519,8 +584,11 @@ class ReviewPage(QWidget):
     def _explained(self, key, ply: PlyAnalysis, exp) -> None:
         self._retry = None
         warnings = [w for w in exp.warnings if not w.startswith("offline")]
+        self.coach.set_text(key, exp.text)
         self.coach.finish(key, warnings, history_label=(ply.ply + 1, ply.move_label, ply.label))
         self._update_cost()
+        if self.pos == ply.ply + 1 and not self.exploring:
+            self._refresh()  # the move is explained now: show the tactic arrows
 
     def _failed(self, key, msg: str, retry: tuple) -> None:
         self._retry = retry

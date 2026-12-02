@@ -23,7 +23,7 @@ played_move_problems or played_move_positives. When those lists are empty, expla
 the engine lines and general principles (development, king safety, piece activity, pawn \
 structure), and present those as plans, not as forced tactics.
 - Only narrate lines that belong to this move: best_line (what should have been played) and \
-refutation_line (the opponent's best answer to the played move). Quote at most 4-6 moves of \
+refutation_line (the opponent's best answer to the played move). Quote at most 3 moves of \
 a line.
 - Don't describe the board beyond the facts: no claims about pins, trapped pieces, weak \
 squares or what a piece "has nowhere to go" unless a fact says so. When in doubt, say less.
@@ -36,19 +36,27 @@ leave it out.
 - Don't quote raw win percentages or centipawn numbers unless they make the point clearer. \
 "Roughly equal", "clearly better", "winning" are usually better.
 
-What to say:
-- For a mistake (Inaccuracy, Mistake, Missed win, Blunder), cover three things in this \
-order: (1) what the best move was, (2) the idea behind it, (3) why the played move is worse, \
-including what the opponent can do against it.
-- For a Brilliant or Great move, say why it works, in one to three sentences.
-- For Best/Excellent/Good/Book moves, give one sentence.
-- Length: about 60-110 words for mistakes, shorter for everything else. Plain prose, no \
-headings, no bullet lists, no markdown.
+What to say (be concise and direct):
+- For a mistake (Inaccuracy, Mistake, Missed win, Blunder), open with a plain verdict on what \
+the played move does, taken from the most important played_move_problems item. Examples: \
+"This move hangs your knight on f6." / "This move lets your opponent win a piece with a fork." \
+/ "This move allows mate in 2." When there is no concrete tactic, the verdict is what the \
+move gives up: "This move lets your advantage slip." / "This move hands White the initiative." \
+Then, in one sentence, name the better move and its point. \
+Optionally add one sentence naming the opponent's tactic (the board will show it). \
+1 to 3 sentences, 45 words at most. Stop there: no advice, lessons, encouragement or \
+"next time" sentences.
+- For a Brilliant or Great move, say why it works in one or two sentences.
+- For Best/Excellent/Good/Book moves, give one short sentence.
+- Plain prose, one paragraph, no headings, no bullet lists, no markdown. No warm-up, no recap.
+- Your reply is shown to the player word for word. Write the final explanation once and \
+nothing else: no planning, no drafts, no word counts, no notes to yourself, no field names.
+- Persona style changes word choice, never length: no extra jokes or sign-off sentences.
 
 Variety:
 - Each explanation is part of one running commentary. Don't reuse openings, closings or \
 catchphrases you've already used (you'll be shown your recent ones). Not every explanation \
-needs a sign-off line.
+needs a sign-off line, and most shouldn't have one.
 
 Perspective:
 - The fact sheet says whose move it was and whether that is the user ("you") or their \
@@ -84,7 +92,8 @@ def user_message(
     recent: list[str] | None = None,
 ) -> str:
     data = {k: v for k, v in fs.to_dict().items() if v not in (None, [], "")}
-    data.pop("fen_before", None)
+    for ui_only in ("fen_before", "threat_line", "threat_squares"):
+        data.pop(ui_only, None)
     # numbered versions replace the bare SAN lists
     if data.get("best_line_numbered"):
         data["best_line"] = data.pop("best_line_numbered")
@@ -120,7 +129,31 @@ def signature_phrases(text: str) -> list[str]:
 
 # --------------------------------------------------------------------------- validation
 
-META_RE = re.compile(r"fact sheet|analysis data|\btags?\b|\bfield\b|the data says", re.I)
+META_RE = re.compile(r"fact sheet|analysis data|\btags?\b|\bfield\b|the data says|\b[a-z]+_[a-z_]+\b", re.I)
+
+# A sentence that is the model talking to itself rather than to the player.
+_SELF_TALK_RE = re.compile(
+    r"\b[a-z]+_[a-z_]+\b"                     # field names like played_move_problems
+    r"|fact sheet|analysis data|\bthe data\b|\binstructions?\b|\bpersona\b"
+    r"|\b\d+\s+(?:words?|sentences?)\b"         # "45 words", "3 sentences"
+    r"|\bword (?:count|limit)\b|\b(?:first |final )?draft\b",
+    re.I,
+)
+
+
+def clean_output(text: str) -> str:
+    """Strip leaked drafting from an explanation.
+
+    Models occasionally think aloud in the reply ("played_move_problems only say eval drop...
+    Keep to 45 words.") and then write the answer again. Drop self-talk sentences; if several
+    paragraphs survive, the last one is the finished answer.
+    """
+    paras = []
+    for para in re.split(r"\n\s*\n", text.strip()):
+        kept = [s for s in _sentences(para.replace("\n", " ")) if not _SELF_TALK_RE.search(s)]
+        if kept:
+            paras.append(" ".join(kept))
+    return paras[-1] if paras else ""
 
 
 def meta_leaks(text: str) -> list[str]:

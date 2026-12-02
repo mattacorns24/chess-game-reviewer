@@ -116,9 +116,9 @@ class CoachAgent:
         cost = self._record_usage(msg)
         if msg.stop_reason == "refusal":
             return self._template(fs, None, "model declined; used offline explanation")
-        text = "".join(parts).strip()
+        text = prompts.clean_output("".join(parts))
         if not text:
-            return self._template(fs, on_text, "empty response; used offline explanation")
+            return self._template(fs, None, "empty response; used offline explanation")
         self.recent_phrases.extend(prompts.signature_phrases(text))
         warnings = []
         if bad := prompts.unknown_moves(text, fs):

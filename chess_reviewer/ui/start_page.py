@@ -134,7 +134,7 @@ class StartPage(QWidget):
     reviewRequested = Signal(object, object)  # GameSummary, username (str | None)
     resumeRequested = Signal()
 
-    COLS = ["Date", "White", "Black", "Result", "Time", "Opening"]
+    COLS = ["Date", "White", "Black", "Result", "Moves", "Time", "Opening"]
 
     def __init__(self, settings: Settings, parent=None):
         super().__init__(parent)
@@ -242,6 +242,7 @@ class StartPage(QWidget):
                 f"{g.white} ({g.white_rating})" if g.white_rating else g.white,
                 f"{g.black} ({g.black_rating})" if g.black_rating else g.black,
                 res_text,
+                str(g.move_count) if g.move_count is not None else "",
                 " ".join(x for x in (g.time_class, g.time_control) if x not in ("unknown", "?")),
                 g.opening,
             ]
@@ -249,6 +250,8 @@ class StartPage(QWidget):
                 item = QTableWidgetItem(text)
                 if c == 3 and res:
                     item.setForeground(QColor(RESULT_COLORS[res]))
+                if c == 4:
+                    item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 if (c == 1 and g.user_color(username) is not None and g.white.lower() == (username or "").lower()) or \
                    (c == 2 and g.black.lower() == (username or "").lower()):
                     f = item.font()

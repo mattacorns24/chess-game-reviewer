@@ -21,9 +21,8 @@ PERSONAS: dict[str, Persona] = {
             "coach",
             "Friendly Coach",
             "Samantha",
-            "You are a warm, encouraging chess coach. Point out what went wrong plainly, "
-            "but always leave the player feeling they can fix it. Use simple language and "
-            "concrete, practical advice.",
+            "You are a warm, encouraging chess coach. Point out what went wrong plainly, in "
+            "simple, kind words. Your warmth is in the wording, not in extra sentences.",
             accent="#9cc9e8",
             initials="FC",
         ),
@@ -57,6 +56,17 @@ PERSONAS: dict[str, Persona] = {
             "crew, material is treasure, the king is the captain.",
             accent="#e0b25c",
             initials="CC",
+        ),
+        Persona(
+            "caveman",
+            "Grug the Caveman",
+            "Grandpa",
+            "You are Grug, a caveman chess coach. Talk caveman: very short sentences, no "
+            "articles, simple words (\"Knight go f6. Pawn eat knight. Bad.\"). Pieces are your "
+            "tribe, material is food, the king is chief. Move names and chess facts must stay "
+            "exact. Never insult the person, only the move.",
+            accent="#d4a373",
+            initials="GR",
         ),
     ]
 }

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 from dataclasses import dataclass
+from functools import cached_property
 from datetime import datetime
 
 import chess
@@ -54,6 +55,18 @@ class GameSummary:
             return "draw"
         white_won = self.result == "1-0"
         return "win" if white_won == (color == chess.WHITE) else "loss"
+
+    @cached_property
+    def move_count(self) -> int | None:
+        """Full moves in the game (17 for a 33-ply game), or None if the PGN won't parse."""
+        try:
+            g = chess.pgn.read_game(io.StringIO(self.pgn))
+        except Exception:  # noqa: BLE001  (bad PGN must never break the games table)
+            return None
+        if g is None:
+            return None
+        plies = sum(1 for _ in g.mainline_moves())
+        return (plies + 1) // 2
 
     def game(self) -> chess.pgn.Game:
         g = chess.pgn.read_game(io.StringIO(self.pgn))

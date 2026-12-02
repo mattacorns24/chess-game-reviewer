@@ -5,10 +5,10 @@ A desktop app that reviews your chess games. It pulls your recent games from che
 - **Move-by-move analysis:** every move is labeled Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Missed win or Blunder, with an eval graph and accuracy scores.
 - **Game report:** after analysis you see how many of each kind of move both players made, before you step through the game.
 - **Live eval bar:** a bar beside the board shows who's winning in the current position and how deep Stockfish has searched, updating as you move.
-- **Explanations on request:** press **Explain** (or X) on any move. The coach only describes moves, lines and tactics that Stockfish and the tactics detector actually found. It doesn't make up variations.
+- **Short, direct explanations on request:** press **Explain** (or X) on any move for a 1–3 sentence verdict like "This move hangs your knight on f6." After an explanation, red arrows show the opponent's punishing tactic, and **Show tactic** (or T) plays it out on the board. The coach only describes moves, lines and tactics that Stockfish and the tactics detector actually found. It doesn't make up variations.
 - **Follow-up chat:** ask "what about Nf5 here?" and the coach checks the move with Stockfish before it answers.
 - **Explore variations:** click pieces to try other moves, ask for the engine's move, then jump back to the game.
-- **Coach personas:** Friendly Coach, Brutal GM, Sarcastic Trash-Talker or Captain Checkmate. They change the tone, not the analysis.
+- **Coach personas:** Friendly Coach, Brutal GM, Sarcastic Trash-Talker, Captain Checkmate or Grug the Caveman. They change the tone, not the analysis.
 - **Free and local:** Stockfish runs on your computer and you use your own Anthropic API key. The coach panel shows what each game cost.
 
 ## Requirements
@@ -117,10 +117,10 @@ Open **File → Settings…** (`Cmd+,` on macOS, `Ctrl+,` elsewhere) to choose t
 
 ## Usage
 
-1. **Load games:** on the start page, pick chess.com or Lichess, type a username and click **Fetch games**. Or use the **Paste / Open PGN** tab.
+1. **Load games:** on the start page, pick chess.com or Lichess, type a username and click **Fetch games**. Or use the **Paste / Open PGN** tab. The list shows date, players, result, number of moves, time control and opening.
 2. **Analyze:** double-click a game, or select it and click **Review selected game ▶**. The app analyzes every move, which takes a minute or so depending on your depth settings.
 3. **Read the report:** see how many Brilliant, Great, Best, … Blunder moves each player made. Click **Start review**, or click the graph to start at a specific moment.
-4. **Review:** the board opens at the start. Step through with ← and →, or press **N** / **P** to jump to your next or previous critical move (your mistakes plus your Brilliant and Great moves). Press **X** or **Explain this move** for the coach's take, type a follow-up question, or type a move like `Nf3` (or click pieces) to try other lines. **Report** reopens the game report and **Games** goes back to your list, where you can resume the review.
+4. **Review:** the board opens at the start. Step through with ← and →, or press **N** / **P** to jump to your next or previous critical move (your mistakes plus your Brilliant and Great moves). Press **X** or **Explain this move** for the coach's take; on a mistake, red arrows then mark the opponent's tactic and **T** / **Show tactic** plays it move by move (Esc returns to the game), type a follow-up question, or type a move like `Nf3` (or click pieces) to try other lines. **Report** reopens the game report and **Games** goes back to your list, where you can resume the review.
 
 ### Command line
 

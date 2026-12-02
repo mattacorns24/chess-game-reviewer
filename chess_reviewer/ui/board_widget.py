@@ -7,7 +7,7 @@ from PySide6.QtCore import QByteArray, QSize, Qt, Signal
 from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from .theme import BEST_ARROW, SIDE_LINE_BOARD
+from .theme import BEST_ARROW, SIDE_LINE_BOARD, THREAT_ARROW, THREAT_FILL, THREAT_REPLY
 
 BOARD_COLORS = {
     "square light": "#ebecd0",
@@ -84,9 +84,14 @@ class BoardWidget(QWidget):
         board: chess.Board,
         lastmove: chess.Move | None = None,
         best: chess.Move | None = None,
+        threat: list[chess.Move] | None = None,
+        threat_squares: tuple[int, ...] | list[int] = (),
     ) -> None:
+        """threat = the opponent's punishing line from this position (opponent moves first)."""
         self._board = board.copy(stack=False)
         self._lastmove, self._best = lastmove, best
+        self._threat = list(threat or [])[:3]
+        self._threat_squares = list(threat_squares)
         self._selected = None
         self._render()
 
@@ -94,9 +99,12 @@ class BoardWidget(QWidget):
         arrows = []
         if self._best is not None and self._best != self._lastmove:
             arrows.append(chess.svg.Arrow(self._best.from_square, self._best.to_square, color=BEST_ARROW))
+        for i, m in enumerate(getattr(self, "_threat", [])):
+            arrows.append(chess.svg.Arrow(m.from_square, m.to_square,
+                                          color=THREAT_ARROW if i % 2 == 0 else THREAT_REPLY))
         b = self._board
         check = b.king(b.turn) if b.is_check() else None
-        fill = {}
+        fill = {sq: THREAT_FILL for sq in getattr(self, "_threat_squares", [])}
         if self._selected is not None:
             fill[self._selected] = SELECTED
             for m in b.legal_moves:
